@@ -2,11 +2,11 @@
 
 ## Check what the host can use
 
-Before choosing controls for a new lab or changing an existing one, identify the installed version and adapter from the host's resolved package and imports. For a new installation, use `dialkit@3`. Keep an existing host on its installed major unless the user wants an upgrade.
+For a new lab or a change to existing controls, start with the [DialKit agent guide](https://www.dialkit.dev/agent). Scan its controls, panel tools, saving and timeline sections for ways to make the decision the user described. For instance, a single range control can adjust both ends of a fade. If the guide is unavailable, continue with the package README and types. For another panel library, use its own docs.
 
-Scan the installed README's control table and section headings for ways to make the decision the user described. Check the relevant adapter exports, types and examples before building anything custom. For example, a user who wants to adjust both ends of a fade can use one range control. Apply the same check to panel tools, playback and saving.
+Use the host's package manager to install `dialkit@3` when the host has no panel. Keep an existing installation on its current major unless the user wants an upgrade. Check the resolved version, adapter imports and types against the guide before building custom controls. The [API reference](https://github.com/joshpuckett/dialkit/blob/main/docs/reference.md) and [timeline guide](https://github.com/joshpuckett/dialkit/blob/main/docs/timeline.md) track main. Use a matching revision when available and try the feature in the running lab.
 
-The npm package can omit the full [API reference](https://github.com/joshpuckett/dialkit/blob/main/docs/reference.md) and [timeline guide](https://github.com/joshpuckett/dialkit/blob/main/docs/timeline.md). Use the matching upstream revision when available. The linked guides track main, so verify each feature against the installed package and try it in the running lab. On another panel library, use its own docs. The examples below describe DialKit 3.
+Keep the shared root, helper and dependency when a lab reaches a decision. The guide's cleanup advice applies to temporary controls. Other labs still need the shared setup.
 
 ## Set up the host
 
@@ -22,7 +22,7 @@ Mount one root for the lab section. Reuse an existing root if it already covers 
 
 Float the panel on a stage or full bleed lab so the user can move it. Use `mode="inline"` beside a board. Pass one panel's values to every entry on a [conditions board](canvases.md). Mark unrelated chrome with `data-dialkit-ignore` to keep it out of thumbnails.
 
-Mount one independent `DialTimeline` dock when the lab uses a timeline. Framework adapters hide both editors in production builds, even while playback runs. Set `productionEnabled` on the root and dock for deployed labs meant to expose controls. Plain JavaScript shows them by default. Check the deployed route at its intended access level.
+Mount one independent `DialTimeline` dock (`createDialTimelineRoot()` in vanilla) when the lab uses a timeline. In Svelte, import `dialkit/styles.css` when using the dock alone. Framework adapters hide both editors in production builds, even while playback runs. Set `productionEnabled` on the root and dock for deployed labs meant to expose controls. Plain JavaScript shows them by default. Check the deployed route at its intended access level.
 
 ## Choose controls by the decision
 
@@ -44,7 +44,7 @@ Check the host's panel hook with a changed production default and an unrelated e
 
 **Copy** hands the selected values to the agent and works without a helper. Prefer it for remote previews, deployed labs and panels whose production defaults come through a custom hook. A copied prompt may suggest installing the helper. Follow the host's setup choice.
 
-For direct source edits in local development, use the [Save changes setup](https://github.com/joshpuckett/dialkit/blob/main/docs/reference.md#save-changes) for the host. Vite uses `dialkit()` from `dialkit/vite` (under `vite.plugins` for Nuxt or Astro), Next.js 15 and 16 use `withDialKit(nextConfig)` from `dialkit/next`, and webpack or Rspack use `dialkit()` from `dialkit/webpack` in development. Keep remote writes off. Restart the dev server and check its startup message. Try a reversible edit in a scratch panel and inspect the diff.
+On supported local development setups, configure Save changes once unless the host has disabled it. Use the [Save changes setup](https://github.com/joshpuckett/dialkit/blob/main/docs/reference.md#save-changes) for the host. Vite uses `dialkit()` from `dialkit/vite` (under `vite.plugins` for Nuxt or Astro), Next.js 15 and 16 use `withDialKit(nextConfig)` from `dialkit/next`, and webpack or Rspack use `dialkit()` from `dialkit/webpack` in development. Keep remote writes off. Restart the dev server and check its startup message. Try a reversible edit in a scratch panel and inspect the diff.
 
 **Save changes** writes differences from the selected version to the panel or timeline declaration. Use a recognizable adapter call and a unique literal ID so the helper can find it. A wrapper can hide the declaration. When saving is partial, check the diff and use the copied prompt for the remaining values. If automatic copying failed, click the highlighted Copy button.
 

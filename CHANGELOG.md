@@ -4,6 +4,10 @@ All notable changes to this plugin are recorded here. The format follows [Keep a
 
 ## Unreleased
 
+### Changed
+
+- Install DialKit 3 by default when a host has no panel. Consult the DialKit agent guide before choosing controls and configure local saving where supported.
+
 ## 0.7.0 - 2026-12-15
 
 ### Added
