@@ -4,6 +4,8 @@ All notable changes to this plugin are recorded here. The format follows [Keep a
 
 ## Unreleased
 
+## 0.7.0 - 2026-12-15
+
 ### Added
 
 - Set up DialKit 3 across all six adapters, including Lit. Choose native controls from the installed version before building custom ones.
