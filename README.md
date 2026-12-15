@@ -25,7 +25,7 @@ A lab suits any design decision you want to tune in a dedicated space, with [Dia
 The `build-lab` skill builds a `/lab` section in your site: a sidebar that lists every lab, a shared canvas, and a script for freezing decided labs. Each lab is a folder with a page.
 
 - A lab renders in one of three canvas layouts. A stage centers one subject, a board puts several items on one grid, and a full bleed lab fills the pane.
-- DialKit, by Josh Puckett, is the control panel. You save versions to compare and press **Copy** to hand values to your agent.
+- [DialKit 3](https://github.com/joshpuckett/dialkit), by Josh Puckett, is the default control panel. Compare versions, then press **Copy** to hand values to your agent or **Save changes** to edit the config in local development. Your agent checks what changed and applies your decision to production.
 - When the subject already ships, the lab keeps the current version as a variant, so every proposal is judged against it.
 - Promoting a proposal moves its code into production. The lab then imports it from there.
 - Freezing a decided lab removes its code and keeps the outcome, captures of it running, and the commit to revisit.

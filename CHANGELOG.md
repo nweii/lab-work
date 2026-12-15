@@ -4,6 +4,15 @@ All notable changes to this plugin are recorded here. The format follows [Keep a
 
 ## Unreleased
 
+### Added
+
+- Set up DialKit 3 across all six adapters, including Lit. Choose native controls from the installed version before building custom ones.
+- Use Save changes in local development, check which defaults it edited and apply any remaining values from Copy.
+
+### Changed
+
+- Account for editable versions and persisted edits when production defaults change. Check the panel and timeline separately in deployed labs.
+
 ## 0.6.1 - 2026-11-18
 
 To bring a lab section set up with 0.5.0 up to this release: replace the Labs section of the project's agents file with the shorter template, keeping the host's own facts.

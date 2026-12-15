@@ -1,44 +1,51 @@
 # DialKit
 
-Read this when wiring a lab's controls. [DialKit](https://github.com/joshpuckett/dialkit) is the default control panel for labs. It has adapters for React, Solid, Svelte, Vue, and plain JavaScript.
+## Check what the host can use
 
-This file says what each DialKit feature is for in a lab. DialKit changes often, so read the installed version's README and `docs/reference.md` for exact names and options before writing code. On a host that uses another panel library, map these uses onto that library.
+Before choosing controls for a new lab or changing an existing one, identify the installed version and adapter from the host's resolved package and imports. For a new installation, use `dialkit@3`. Keep an existing host on its installed major unless the user wants an upgrade.
 
-## How the user works with the panel
+Scan the installed README's control table and section headings for ways to make the decision the user described. Check the relevant adapter exports, types and examples before building anything custom. For example, a user who wants to adjust both ends of a fade can use one range control. Apply the same check to panel tools, playback and saving.
 
-The user moves controls, saves versions to compare, and presses **Copy** to hand the result to an agent. Build each lab for that loop. The panel's own choices belong to the user. For instance, the user decides where it sits and whether it remembers values.
+The npm package can omit the full [API reference](https://github.com/joshpuckett/dialkit/blob/main/docs/reference.md) and [timeline guide](https://github.com/joshpuckett/dialkit/blob/main/docs/timeline.md). Use the matching upstream revision when available. The linked guides track main, so verify each feature against the installed package and try it in the running lab. On another panel library, use its own docs. The examples below describe DialKit 3.
 
-| In a lab, the user wants to | DialKit feature |
-| --- | --- |
-| Tune values | A panel defined with `useDialKit` or `createDialKit` |
-| Keep the panel off the subject | The root's `mode`: a floating panel the user can drag and collapse, or an inline panel that fills a container |
-| Compare sets of values | **Save version**, the version thumbnails, and the all-versions grid |
-| Hand accepted values to an agent | **Copy**, which puts the values and an instruction on the clipboard |
-| Replay or reset | Action controls with `onAction` |
-| Tune animation timing | A timeline and its dock, with play, pause, replay, and scrubbing |
-| Adjust a value while looking at the subject | Shortcuts assigned per control |
-| Reopen a lab where they left it | `persist` with a stable `id` |
+## Set up the host
 
-## Use what DialKit has
+Mount one root for the lab section. Reuse an existing root if it already covers the labs. Match the lab's theme explicitly because the panel and timeline default to dark.
 
-Use a DialKit feature where one covers the need, so the user works the same panel in every lab.
+| Host | Panel | Root and styles |
+| --- | --- | --- |
+| React (`dialkit`), Vue (`dialkit/vue`) | `useDialKit` | `DialRoot` and `dialkit/styles.css` |
+| Solid (`dialkit/solid`) | `createDialKit` | `DialRoot` and `dialkit/styles.css` |
+| Svelte (`dialkit/svelte`) | `createDialKit` | `DialRoot` includes styles |
+| Lit (`dialkit/lit`) | `new DialKitController` | `<dialkit-root>` includes styles |
+| JavaScript (`dialkit/vanilla`) | `createDialKit` | `createDialRoot()` and `dialkit/vanilla/styles.css`. Destroy both on teardown. |
 
-- **Comparing values.** Saved versions cover directions that differ only in values. Add a variant picker ([variant-comparison.md](variant-comparison.md)) when directions differ in structure.
-- **Playback.** A lab tuned through a timeline uses the dock's transport. A lab with another animation loop exposes replay as an action control.
-- **Accepting values.** The user presses **Copy** and pastes the result to the agent, who applies it to the production source.
-- **One panel for many copies.** A conditions board ([canvases.md](canvases.md)) reads one panel's values and passes them to every entry.
-- **Driving the panel from the lab.** A picker or toggle that must change panel values uses the controller.
+Float the panel on a stage or full bleed lab so the user can move it. Use `mode="inline"` beside a board. Pass one panel's values to every entry on a [conditions board](canvases.md). Mark unrelated chrome with `data-dialkit-ignore` to keep it out of thumbnails.
 
-## Starting points
+Mount one independent `DialTimeline` dock when the lab uses a timeline. Framework adapters hide both editors in production builds, even while playback runs. Set `productionEnabled` on the root and dock for deployed labs meant to expose controls. Plain JavaScript shows them by default. Check the deployed route at its intended access level.
 
-- Define each panel's config from the defaults the production module exports.
-- Order controls in the sequence someone tunes the result, and start secondary folders collapsed.
-- Float the panel on a stage or full bleed lab. Mount it inline in a docked container beside a board.
-- Persist every panel under a stable `id`, so values and saved versions survive between sessions. The user's work then branches from production's values the way a git branch does, and accepting values commits them.
-- Make persisted panels follow production. DialKit restores saved values over the config's defaults, so once production's defaults change, a persisted lab still opens on the old values. Wrap the panel hook once for the host so every lab gets the same behavior: record the defaults the panel last saw, and when they change, move the base version to the new defaults and keep saved versions. Keep values that match neither the old nor the new defaults as a saved version, so values the user never accepted survive. Values the user just shipped match the new defaults and leave nothing behind.
+## Choose controls by the decision
 
-## Failures that show no error
+- For a fill, bind the color control to CSS `background` so gradients render. Set `allowGradient: false` for text color.
+- For a transform, use an angle for rotation, an anchor for the origin and a linked vector for proportional scale. Use a pad for a point the user drags.
+- For a generated pattern, pair a stepper for the count with a seed so the user can reproduce a result. A monitor can graph a measurement such as frame time. Its samples stay out of saved values.
+- For a single movement, pair a path with progress. For several timed clips, bind their sampled values to the subject and use the dock to scrub. The speed button slows timelines and progress across the page without changing durations. For an independent animation loop, expose replay through `onAction`. Write the production animation before [promoting](promotion.md) a subject that relies on samples.
+- For fine adjustments, assign a shortcut to the control. Group related controls so the user can lock one and randomize or reset the rest. Use controller methods for edits from the lab, such as a picker that sets several values together.
 
-- **A persisted panel hides production changes.** Without the wrapper above, a lab reopens on saved values after production moves, and reloading it to confirm accepted values shows storage instead of production.
-- **Framework adapters hide the panel in production builds.** A lab served from the deployed site then has no controls. Set `productionEnabled` on the root for the lab section.
-- **A subject bound to a timeline's sampled values depends on DialKit.** Write the subject's production animation code before promoting it ([promotion.md](promotion.md)).
+## Compare and reopen
+
+Use **New version** to keep edits separately and leave the previous version intact. Switching thumbnails directly keeps edits on the version the user leaves. Compare thumbnails in **All versions**. Use a [variant picker](variant-comparison.md) for structural changes.
+
+Give each panel a unique stable `id` and start with `persist: true` so versions, values and thumbnails survive reloads. Import defaults from production. DialKit 3 updates values that still match an old default and keeps edits, including in saved versions. V1 is editable. Older storage from before 2.3 can retain every value.
+
+Check the host's panel hook with a changed production default and an unrelated edit. If V1 would reopen on an obsolete edit, preserve the user's unfinished values as a separate version before restoring production defaults to V1. Keep existing versions and avoid duplicating values the user just shipped. Verify both the returning user's session and a fresh session.
+
+## Save changes or copy values
+
+**Copy** hands the selected values to the agent and works without a helper. Prefer it for remote previews, deployed labs and panels whose production defaults come through a custom hook. A copied prompt may suggest installing the helper. Follow the host's setup choice.
+
+For direct source edits in local development, use the [Save changes setup](https://github.com/joshpuckett/dialkit/blob/main/docs/reference.md#save-changes) for the host. Vite uses `dialkit()` from `dialkit/vite` (under `vite.plugins` for Nuxt or Astro), Next.js 15 and 16 use `withDialKit(nextConfig)` from `dialkit/next`, and webpack or Rspack use `dialkit()` from `dialkit/webpack` in development. Keep remote writes off. Restart the dev server and check its startup message. Try a reversible edit in a scratch panel and inspect the diff.
+
+**Save changes** writes differences from the selected version to the panel or timeline declaration. Use a recognizable adapter call and a unique literal ID so the helper can find it. A wrapper can hide the declaration. When saving is partial, check the diff and use the copied prompt for the remaining values. If automatic copying failed, click the highlighted Copy button.
+
+Before applying a decision, check where the change landed. For example, saving a radius of 28 can turn `CARD_RADIUS` into `CARD_RADIUS + 4` in the lab while production still renders 24. Move the accepted value to the production constant and remove the lab offset so it still imports the default. If Save already changed the owning config, leave that value in place. Verify the destination and reopen the lab without stored values before recording the outcome.
