@@ -4,6 +4,8 @@ All notable changes to this plugin are recorded here. The format follows [Keep a
 
 ## Unreleased
 
+## 0.8.0 - 2027-01-01
+
 ### Added
 
 - Choose where a lab section lives. It goes in the project that ships the code its labs decide about, which can be a website, a web app, or a plugin that adds an app to a workspace. The guidance covers repositories with several apps and working from a separate workspace.
