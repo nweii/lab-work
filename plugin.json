@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "lab-work",
-  "version": "0.7.0",
-  "description": "Keep a lab inside your own site: pages where you try design ideas on the real components, decide by watching them run, and keep a record of what you decided.",
+  "version": "0.8.0",
+  "description": "Keep a lab inside your own site or app: pages where you try design ideas on the real components, decide by watching them run, and keep a record of what you decided.",
   "author": {
     "name": "Nathan Cheng"
   },
@@ -22,8 +22,8 @@
         "category": "Productivity",
         "websiteURL": "https://github.com/nweii/lab-work",
         "displayName": "Lab Work",
-        "shortDescription": "Keep a lab of design experiments inside your site",
-        "longDescription": "Keep a lab inside your own site: pages where you try design ideas on the real components, decide by watching them run, and keep a record of what you decided.",
+        "shortDescription": "Keep a lab of design experiments inside your site or app",
+        "longDescription": "Keep a lab inside your own site or app: pages where you try design ideas on the real components, decide by watching them run, and keep a record of what you decided.",
         "capabilities": [
           "Read",
           "Write"

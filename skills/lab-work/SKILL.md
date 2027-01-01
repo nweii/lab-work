@@ -1,15 +1,15 @@
 ---
 name: lab-work
-description: "Work in a site's /lab section: add a lab, wire its controls, compare variants, check a subject under conditions, apply a decision, promote a variant, or freeze a decided lab. Use when the user asks for a lab or works on one."
+description: "Work in a project's lab section: add a lab, wire its controls, compare variants, check a subject under conditions, apply a decision, promote a variant, or freeze a decided lab. Use when the user asks for a lab or works on one."
 metadata:
   author: nweii
-  version: "0.7.0"
+  version: "0.8.0"
   credit: "Lab-building patterns draw on DialKit by Josh Puckett, Emil Kowalski's prototype workflow, and shadcn/ui's sidebar building blocks."
 ---
 
 # Lab work
 
-A **lab** is a page inside a website the user runs where a design idea is built against the production components and tuned with live controls. The user keeps labs to revisit them and as design history. The `/lab` section holds the labs, with a sidebar to move between them.
+A **lab** is a page in the project that ships its subject, where a design idea is built against the production components and tuned with live controls. The user keeps labs to revisit them and as design history. The lab section, at `/lab` by default, holds the labs, with a sidebar to move between them.
 
 The user tunes and decides in a lab. The agent builds it, sets starting points the user can change while using it, and applies what the user decides.
 
@@ -17,7 +17,7 @@ The user tunes and decides in a lab. The agent builds it, sets starting points t
 
 ## Find the host's lab section
 
-This skill states the conventions every lab section shares. The host project's agents file states what is particular to this site: where labs live, the file names, the canvas module, the control-panel library, the lifecycle command, and what the host has learned. Read its Labs section before working. Where the two differ, the host's section wins, because the user shaped it.
+This skill states the conventions every lab section shares. The host project's agents file states what is particular to this project: where labs live and how to open one, the file names, the canvas module, the control-panel library, the lifecycle command, and what the host has learned. Read its Labs section before working. Where the two differ, the host's section wins, because the user shaped it.
 
 When the project has no lab section, tell the user and offer `/build-lab`, which sets one up. Build a lab outside a lab section only when the user asks for that.
 
@@ -29,7 +29,7 @@ How work divides into labs is the user's call. One lab can hold one decision abo
 
 ## The conventions
 
-- **Folder = lab.** The sidebar lists every folder in the lab directory that has a page. The loader reads the directory, so a new lab needs only its folder.
+- **Folder = lab.** The sidebar lists every folder in the lab directory that has a page. The loader reads the directory, so a new lab needs only its folder. A host without folder routes may also keep a list, which its agents file names.
 - **File split**: a thin server/route wrapper (`page`) plus a client component holding the experiment and its controls (`lab`).
 - **Optional metadata**: a lab may carry a small `meta` module with a title, description, date, and outcome. The outcome is a short note on what the user decided in the lab, stating the accepted values, written once when they go back to production. A lab without metadata takes its title from the folder slug.
 - **Defaults come from production.** A lab whose subject is in production imports its starting values from the production module, so the lab starts from what ships. When the user accepts values, check any edits the panel already made before applying the decision to production.
@@ -43,7 +43,7 @@ How work divides into labs is the user's call. One lab can hold one decision abo
 - **Files define a lab's state.** A folder with a page is a live lab. A folder holding only a record and captures is a frozen one. Read the state from the folder each time, and store it nowhere else.
 - **Decided labs freeze.** A lab imports live production code, so later production changes break a decided lab or alter what it shows. Freezing removes its code and keeps a record of the outcome, captures of it running, and the main-branch commit where it still runs, served at the lab's old URL. Suggest a freeze or snapshot when the lab's history warrants one, and act only when asked. Read [references/freezing.md](references/freezing.md) before freezing, snapshotting, visiting, or thawing a lab.
 - **Dependencies point one way.** The shell imports only labs' metadata. Labs import the canvas and nothing from the shell, so a replacement shell requires no lab edits. Production code imports nothing from a lab.
-- **Variants** inside a lab use a `?v=<name>` search param, each named for the axis it diverges on (layout, density, personality, motion). Retain unadopted variants by default for later comparison, and name the accepted one in the outcome note. Follow the user's or host's cleanup preference when it differs. Read [references/variant-comparison.md](references/variant-comparison.md) when one lab needs rapid comparison between structural or interaction directions. Keep parameter snapshots in the control panel.
+- **Variants** inside a lab use a `?v=<name>` search param, or the host's own form of address, each named for the axis it diverges on (layout, density, personality, motion). Retain unadopted variants by default for later comparison, and name the accepted one in the outcome note. Follow the user's or host's cleanup preference when it differs. Read [references/variant-comparison.md](references/variant-comparison.md) when one lab needs rapid comparison between structural or interaction directions. Keep parameter snapshots in the control panel.
 
 ## Adding a lab
 

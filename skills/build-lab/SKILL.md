@@ -1,22 +1,32 @@
 ---
 name: build-lab
-description: "Set up a durable /lab section of design experiments in a website, or add shared canvases or freezing to an existing one."
+description: "Set up a durable lab section of design experiments in a website or app, or add shared canvases or freezing to an existing one."
 disable-model-invocation: true
 metadata:
   author: nweii
-  version: "0.7.0"
+  version: "0.8.0"
   credit: "Lab-building patterns draw on DialKit by Josh Puckett, Emil Kowalski's prototype workflow, and shadcn/ui's sidebar building blocks."
 ---
 
 # Build lab
 
-This skill sets up a lab section in a website: the shell, the canvas, the freeze lifecycle, and the host's own facts in the project's agents file. Working in a lab afterwards, such as adding one, tuning it, or freezing it, belongs to the [lab-work skill](../lab-work/SKILL.md).
+This skill sets up a lab section in a host: the shell, the canvas, the freeze lifecycle, and the host's own facts in the project's agents file. Working in a lab afterwards, such as adding one, tuning it, or freezing it, belongs to the [lab-work skill](../lab-work/SKILL.md).
 
 Read [../lab-work/SKILL.md](../lab-work/SKILL.md) before setup. It defines a lab and states the conventions the section must support. [../lab-work/GLOSSARY.md](../lab-work/GLOSSARY.md) defines the terms. Use each term as it is defined there.
 
 Everything in this skill is a working default. Reshape its structure, tools, appearance, exposure, and lifecycle around the user's needs and the host codebase.
 
-If the project has no `app`-style routing or the user wants a standalone playground, the host can be a bare app whose only content is `/lab`; its labs hold their own starting values. If the host already has a lab section, start at step 5 to add canvases or step 6 to add freezing.
+If the host already has a lab section, start at step 5 to add canvases or step 6 to add freezing.
+
+## Choose the host
+
+Put the lab section in the project that ships the code its labs decide about. Labs there import the real components, and a decision goes straight to the source. Any project that can show a page can be the host, for instance a website, a web app, or a plugin that adds an app to a workspace.
+
+- **Several apps in one repository.** Use the app that ships the subject. For a component in a shared package, use an app that already renders it, so its styles and providers come along.
+- **The user works in a separate tool.** When the user wants to see the lab inside the workspace where they work, keep it in the project that ships the subject and open it there, for instance through the workspace's preview of a local server. A lab built in the workspace itself would tune a copy, which stops matching what ships. When the subject is part of the workspace, such as a plugin the user is building, that plugin is the host.
+- **No project yet.** For a standalone playground, use a bare app whose only content is `/lab`. Its labs hold their own starting values.
+
+`/lab` is the default address. When the host doesn't turn folders into routes, read [references/hosts-without-folder-routes.md](references/hosts-without-folder-routes.md) before step 3.
 
 ## Section conventions
 
@@ -30,7 +40,7 @@ These apply to the section as a whole. The lab-work skill states the conventions
 
 The shell makes labs easy to find and use, and draws less attention than their contents. Adapt these defaults to the user's needs, the host's design language, and the purpose of each lab.
 
-- **Extend the site's design language.** When the host has an established visual system, reuse its tokens, components, typography, and interaction patterns. Diverge when that difference is part of the experiment.
+- **Extend the host's design language.** When the host has an established visual system, reuse its tokens, components, typography, and interaction patterns. Diverge when that difference is part of the experiment.
 - **Finish the shared chrome.** Give the shell production fit-and-finish even when an experiment is unfinished. Omit status badges, introductory eyebrows, and portfolio-style explanation unless the host uses them.
 - **Quieter than content.** Build the shell from the host's design tokens at lower emphasis than content: muted text at rest, small type, no ornament.
 - **Separate by tone.** Mark the sidebar/content boundary with a step between surface colors, plus a hairline at most.
@@ -44,7 +54,7 @@ The shell makes labs easy to find and use, and draws less attention than their c
 
 For a Next.js App Router host, read [references/nextjs-scaffold.md](references/nextjs-scaffold.md) before writing code. It holds the concrete module shapes and gotchas. For another router or a bare app, skip that reference and build from the conventions using the host's native route, module, and styling patterns.
 
-1. **Recon the host.** Done when you can name the router, styling system, design tokens, any installed component and control-panel libraries, the site's existing route-protection pattern, the intended public or protected exposure, and every experiment route scattered elsewhere (debug routes, internal pages).
+1. **Recon the host.** Done when you can name the router (or how the host addresses a page), styling system, design tokens, any installed component and control-panel libraries, the host's existing route-protection pattern, the intended public or protected exposure, and every experiment route scattered elsewhere (debug routes, internal pages).
 2. **Migrate strays.** Show the user the experiment routes the recon found and which ones would move. Move the ones the user approves into the lab directory with history-preserving renames (`git mv`), normalize each to the file split, and consolidate route gates at the section boundary according to the chosen exposure. Tell the user that the old URLs stop resolving. Done when every route from the recon has a migrated destination or a recorded reason to stay put.
 3. **Build the registry seam.** Write one pure function that takes folder slugs plus optional metadata and returns the nav model. Put filesystem access and metadata imports in a thin loader beside the layout. Done when the registry has passing tests and the loader lists exactly the live and frozen lab folders.
 4. **Build the shell.** Render the sidebar from the registry, set the chosen exposure once at the section boundary, and add `noindex` unless the user wants the lab discoverable. Reuse the host's navigation, component, and control systems. Fill gaps using the host's conventions. Follow the [control panel setup](../lab-work/references/dialkit.md) before choosing controls. If the host has no panel, install DialKit 3 as part of setup. Put host-specific extras (an internal dashboard or main-site link) in the sidebar footer, marked as host extensions outside the general pattern.
