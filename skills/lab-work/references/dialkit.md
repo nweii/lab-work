@@ -24,6 +24,15 @@ Float the panel on a stage or full bleed lab so the user can move it. Use `mode=
 
 Mount one independent `DialTimeline` dock (`createDialTimelineRoot()` in vanilla) when the lab uses a timeline. In Svelte, import `dialkit/styles.css` when using the dock alone. Framework adapters hide both editors in production builds, even while playback runs. Set `productionEnabled` on the root and dock for deployed labs meant to expose controls. Plain JavaScript shows them by default. Check the deployed route at its intended access level.
 
+### When the panel won't build or display
+
+Some hosts bundle code with their own rules or restrict what a page can load. Work from the error, and keep the installed package unmodified where you can, so updates still apply.
+
+- **The import fails to build.** The package ships ES module and CommonJS files, and a bundler may accept only one. For instance, a build that rejects `import.meta` fails on `import` and can succeed on `require("dialkit")`, which loads the CommonJS files. Try the other format before copying or patching package files.
+- **The panel is missing.** Framework adapters hide it when they detect a production build. Set `productionEnabled`.
+- **The panel covers the host's own chrome.** A floating panel is placed against the window. Use `mode="inline"` and give it a place beside the subject.
+- **The console reports blocked styles.** The host's content security policy is refusing inline styles. Check the controls and version thumbnails the lab uses. If they work, record the messages in the host's agents file as expected, so a later session can tell them from new errors.
+
 ## Choose controls by the decision
 
 - For a fill, bind the color control to CSS `background` so gradients render. Set `allowGradient: false` for text color.

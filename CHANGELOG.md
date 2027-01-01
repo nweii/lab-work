@@ -4,6 +4,16 @@ All notable changes to this plugin are recorded here. The format follows [Keep a
 
 ## Unreleased
 
+### Added
+
+- Choose where a lab section lives. It goes in the project that ships the code its labs decide about, which can be a website, a web app, or a plugin that adds an app to a workspace. The guidance covers repositories with several apps and working from a separate workspace.
+- A guide for hosts that don't turn folders into routes: try one control in the host first, list the labs, and give each lab and variant an address.
+- Fixes for a control panel that won't build or display in a host with its own bundler or page rules.
+
+### Changed
+
+- The glossary defines the host, and the skills describe a lab as a page in the host instead of a page in a website.
+
 ## 0.7.0 - 2026-12-15
 
 ### Added
